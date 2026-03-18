@@ -311,6 +311,16 @@ function confirmReset() {
 document.getElementById('reset-modal').addEventListener('click', function(e) { if (e.target === this) hideResetModal(); });
 
 // ── PDF ──────────────────────────────────────────────────────────────
+function tr(s) {
+  return String(s)
+    .replace(/ş/g,'s').replace(/Ş/g,'S')
+    .replace(/ğ/g,'g').replace(/Ğ/g,'G')
+    .replace(/ü/g,'u').replace(/Ü/g,'U')
+    .replace(/ö/g,'o').replace(/Ö/g,'O')
+    .replace(/ç/g,'c').replace(/Ç/g,'C')
+    .replace(/ı/g,'i').replace(/İ/g,'I');
+}
+
 function downloadPDF() {
   if (typeof window.jspdf === 'undefined') { showToast('Yükleniyor, tekrar dene...'); return; }
   const { jsPDF } = window.jspdf;
@@ -322,7 +332,7 @@ function downloadPDF() {
   const exp = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
   const bal = inc - exp;
   const totalDebt = debts.reduce((s, d) => s + (d.total - d.paid), 0);
-  const monthLabel = loadStr(KEYS.month) || currentMonth();
+  const monthLabel = tr(loadStr(KEYS.month) || currentMonth());
 
   // Header
   doc.setFillColor(15, 15, 15);
@@ -376,7 +386,7 @@ function downloadPDF() {
       const pct = exp > 0 ? val / exp : 0;
       const barW = (W - mg * 2 - 42) * pct;
       doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(50, 50, 50);
-      doc.text(cat, mg, y + 3);
+      doc.text(tr(cat), mg, y + 3);
       doc.setFillColor(248, 113, 113);
       if (barW > 0) doc.roundedRect(mg + 30, y - 1, barW, 5, 1, 1, 'F');
       doc.setFontSize(8); doc.setTextColor(100, 100, 100);
@@ -406,9 +416,9 @@ function downloadPDF() {
       if (i % 2 === 0) { doc.setFillColor(250, 250, 250); doc.rect(mg, y - 3, W - mg * 2, 7.5, 'F'); }
       doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(55, 55, 55);
       doc.text(t.date, mg + 2, y + 2);
-      const nm = t.name.length > 32 ? t.name.slice(0, 30) + '..' : t.name;
+      const nm = tr(t.name.length > 32 ? t.name.slice(0, 30) + '..' : t.name);
       doc.text(nm, mg + 26, y + 2);
-      doc.text(t.cat, mg + 95, y + 2);
+      doc.text(tr(t.cat), mg + 95, y + 2);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(...(t.type === 'income' ? [34, 160, 80] : [210, 70, 70]));
       doc.text((t.type === 'income' ? '+' : '-') + fmt(t.amount), W - mg - 2, y + 2, { align: 'right' });
@@ -426,7 +436,7 @@ function downloadPDF() {
       const rem = d.total - d.paid;
       const pct = d.total > 0 ? Math.round(d.paid / d.total * 100) : 0;
       doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(40, 40, 40);
-      doc.text(d.name, mg, y);
+      doc.text(tr(d.name), mg, y);
       doc.setTextColor(200, 80, 150);
       doc.text('Kalan: ' + fmt(rem), W - mg, y, { align: 'right' });
       y += 6;
